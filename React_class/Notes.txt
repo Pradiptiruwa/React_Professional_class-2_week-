@@ -1,0 +1,29 @@
+Building Blocks of React
+1) Component= its is a function which return anything
+2) Pops
+3) State
+4) jsx
+
+
+
+
+state can be changed(all variable), It is mutuable\
+props = immutable(can't changed)
+
+
+Today topic:
+(1)Styling Method
+2) Event Handler: Onclick handler(for button/div/span), Onchange (form field), onchange, onmousedown, onmouseenter, pnkeydown, onkeyup
+
+
+3) Attribute
+
+
+//Hooks
+usestate
+useeffecthook
+
+useref
+usecallback
+uselayouteffect
+usememo

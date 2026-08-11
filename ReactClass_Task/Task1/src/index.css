@@ -1,0 +1,63 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+}
+
+/* Header */
+.Header {
+  background-color: black;
+  color: white;
+  padding: 15px;
+}
+
+.Header h2 {
+  font-size: 40px;
+}
+
+/* Middle section */
+.content {
+  display: flex;
+  min-height: calc(100vh - 120px);
+}
+
+/* Sidebar */
+.Sidebar {
+  width: 120px;
+  background-color: rgb(232, 228, 228);
+  padding: 20px;
+}
+
+.Sidebar ul {
+  list-style: none;
+}
+
+.Sidebar li {
+  padding: 10px 0;
+}
+
+/* Main body */
+.Body {
+  flex: 1;
+  padding: 30px;
+}
+
+/* Footer */
+.Footer {
+  background-color: black;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+

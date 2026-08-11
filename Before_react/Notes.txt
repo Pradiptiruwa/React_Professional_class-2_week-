@@ -1,0 +1,42 @@
+Needed:
+(1) Html (DOM)
+CSS/SCSS/LESS
+JavaScript/Typescript
+
+Html:
+Tag=> Form,
+Div, span, layout tags
+meta, img, media queries
+script, linking tags
+
+
+Css:
+= Inline css/External css/ Internal 
+= Box model
+= display property(flex, grid)
+= Positioning
+
+
+JavaScript:
+= Data Type(Let/const/var)
+= Function
+= ES5 (filter, mao,foreach,reduce)
+= osym/await
+
+How js work
+Event loop
+javascript engine
+                        
+
+NVM(node package manager)
+nvm list 
+nvm 
+
+
+
+--mdn docs
+-- codehelp, code evolution
+
+
+
+debugcss extension on browser
