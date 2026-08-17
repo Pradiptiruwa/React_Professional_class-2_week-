@@ -1,0 +1,12 @@
+Topic Covered:
+=> Component
+=> JSX
+=> Import
+=> EXport
+=> UseState, useEffect
+=> Props
+=> Event handling
+=> React Router
+=> API
+=> Redux Toolkit
+

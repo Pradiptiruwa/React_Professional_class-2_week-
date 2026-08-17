@@ -1,0 +1,92 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.counter-card {
+  width: 420px;
+  padding: 40px;
+  background: white;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.counter-card h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 35px;
+}
+
+.count-section {
+  background: #f8fafc;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+}
+
+.count-section p {
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.count-section h2 {
+  font-size: 60px;
+}
+
+.buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.buttons button {
+  border: none;
+  padding: 14px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.2s;
+}
+
+.buttons button span {
+  margin-left: 8px;
+  font-size: 15px;
+}
+
+.decrease {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.increase {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.buttons button:hover {
+  transform: translateY(-2px);
+}
+
+.footer-text {
+  margin-top: 30px;
+  color: #94a3b8;
+  font-size: 14px;
+}
