@@ -75,14 +75,14 @@ export default function WatchListPage() {
   }, [API_KEY]);
 
   const removeMovie = (e, id) => {
-    e.stopPropagation(); // Prevents clicking the card when clicking '✕'
+    e.stopPropagation();
     const updated = movieDetailsList.filter((item) => item.id !== id);
     setMovieDetailsList(updated);
     localStorage.setItem('favorite_movies', JSON.stringify(updated.map((m) => m.id)));
   };
 
   const removeSeries = (e, id) => {
-    e.stopPropagation(); // Prevents clicking the card when clicking '✕'
+    e.stopPropagation();
     const updated = seriesDetailsList.filter((item) => item.id !== id);
     setSeriesDetailsList(updated);
     localStorage.setItem('favorite_series', JSON.stringify(updated.map((s) => s.id)));
@@ -98,26 +98,61 @@ export default function WatchListPage() {
 
   return (
     <div style={{ padding: '30px 50px', background: '#0b0b0e', minHeight: '100vh', color: '#fff', fontFamily: 'sans-serif' }}>
-      {/* Dynamic CSS for Hover Effects */}
+      
+      {/* Dynamic Zee5 Hover & Pop Animation Styles */}
       <style>{`
-        .favorite-card {
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        /* Card Outer Wrapper */
+        .watchlist-card-container {
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Scale & Elevation Wrapper */
+        .watchlist-card-wrapper {
+          position: relative;
+          border-radius: 12px;
+          overflow: hidden;
+          background: #16161e;
+          border: 1px solid #22222e;
           cursor: pointer;
+          transform-origin: center center;
+          transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+                      box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
-        .favorite-card:hover {
-          transform: translateY(-6px) scale(1.02);
-          box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
-          border-color: #8b5cf6 !important;
+
+        /* Scale Card on Hover */
+        .watchlist-card-container:hover .watchlist-card-wrapper {
+          transform: scale(1.18);
+          z-index: 100;
+          box-shadow: 0 16px 32px rgba(0, 0, 0, 0.85);
+          border-color: #3b3b52;
         }
-        .favorite-card:hover img {
-          filter: brightness(1.1);
+
+        .watchlist-card-container:hover {
+          z-index: 100;
+        }
+
+        /* Dropdown Detail Box Reveal */
+        .watchlist-hover-details {
+          max-height: 0;
+          opacity: 0;
+          overflow: hidden;
+          background: #181824;
+          transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+          padding: 0 12px;
+        }
+
+        .watchlist-card-container:hover .watchlist-hover-details {
+          max-height: 120px;
+          opacity: 1;
+          padding: 10px 12px 14px 12px;
         }
       `}</style>
 
       <h1 style={{ fontSize: '28px', fontWeight: '800', marginBottom: '20px' }}>❤️ My Favorites List</h1>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '35px' }}>
         <button
           onClick={() => setActiveTab('movies')}
           style={{
@@ -173,29 +208,97 @@ export default function WatchListPage() {
         <>
           {/* Movies Section */}
           {activeTab === 'movies' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '28px' }}>
               {movieDetailsList.length > 0 ? (
                 movieDetailsList.map((movie) => (
-                  <div
-                    key={movie.id}
-                    className="favorite-card"
-                    onClick={() => navigate(`/movie/${movie.id}`)}
-                    style={{ background: '#16161e', borderRadius: '10px', overflow: 'hidden', position: 'relative', border: '1px solid #222' }}
-                  >
-                    <img
-                      src={movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://via.placeholder.com/150'}
-                      alt={movie.title || 'Movie'}
-                      style={{ width: '100%', height: '230px', objectFit: 'cover', transition: 'filter 0.2s ease' }}
-                    />
-                    <button
-                      onClick={(e) => removeMovie(e, movie.id)}
-                      style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.7)', border: 'none', color: '#ff4d4d', borderRadius: '50%', width: '26px', height: '26px', cursor: 'pointer', fontWeight: 'bold', zIndex: 2 }}
+                  <div key={movie.id} className="watchlist-card-container">
+                    <div
+                      className="watchlist-card-wrapper"
+                      onClick={() => navigate(`/movie/${movie.id}`)}
                     >
-                      ✕
-                    </button>
-                    <div style={{ padding: '10px' }}>
-                      <h4 style={{ margin: '0 0 5px 0', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{movie.title || 'Untitled'}</h4>
-                      <span style={{ fontSize: '12px', color: '#f59e0b' }}>⭐ {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}</span>
+                      <div style={{ position: 'relative' }}>
+                        <img
+                          src={movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : 'https://via.placeholder.com/150'}
+                          alt={movie.title || 'Movie'}
+                          style={{ width: '100%', height: '260px', objectFit: 'cover', display: 'block' }}
+                        />
+                        <button
+                          onClick={(e) => removeMovie(e, movie.id)}
+                          title="Remove"
+                          style={{
+                            position: 'absolute',
+                            top: '8px',
+                            right: '8px',
+                            background: 'rgba(0,0,0,0.7)',
+                            border: 'none',
+                            color: '#ff4d4d',
+                            borderRadius: '50%',
+                            width: '26px',
+                            height: '26px',
+                            cursor: 'pointer',
+                            fontWeight: 'bold',
+                            zIndex: 2,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div style={{ padding: '10px 12px 6px' }}>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '13px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {movie.title || 'Untitled'}
+                        </h4>
+                      </div>
+
+                      {/* Expandable Hover Details */}
+                      <div className="watchlist-hover-details">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#aaa', marginBottom: '10px' }}>
+                          <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>
+                            ⭐ {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}
+                          </span>
+                          <span>{movie.release_date ? movie.release_date.substring(0, 4) : 'N/A'}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/movie/${movie.id}`);
+                            }}
+                            style={{
+                              flex: 1,
+                              padding: '6px 0',
+                              background: '#fff',
+                              color: '#000',
+                              border: 'none',
+                              borderRadius: '4px',
+                              fontWeight: 'bold',
+                              fontSize: '11px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ▶ Watch
+                          </button>
+                          <button
+                            onClick={(e) => removeMovie(e, movie.id)}
+                            style={{
+                              padding: '6px 10px',
+                              background: 'rgba(239, 68, 68, 0.2)',
+                              color: '#ef4444',
+                              border: '1px solid rgba(239, 68, 68, 0.4)',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              fontSize: '11px',
+                            }}
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
                 ))
@@ -207,29 +310,97 @@ export default function WatchListPage() {
 
           {/* TV Series Section */}
           {activeTab === 'series' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '28px' }}>
               {seriesDetailsList.length > 0 ? (
                 seriesDetailsList.map((item) => (
-                  <div
-                    key={item.id}
-                    className="favorite-card"
-                    onClick={() => navigate(`/series/${item.id}`)}
-                    style={{ background: '#16161e', borderRadius: '10px', overflow: 'hidden', position: 'relative', border: '1px solid #222' }}
-                  >
-                    <img
-                      src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/150'}
-                      alt={item.name || 'Series'}
-                      style={{ width: '100%', height: '230px', objectFit: 'cover', transition: 'filter 0.2s ease' }}
-                    />
-                    <button
-                      onClick={(e) => removeSeries(e, item.id)}
-                      style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.7)', border: 'none', color: '#ff4d4d', borderRadius: '50%', width: '26px', height: '26px', cursor: 'pointer', fontWeight: 'bold', zIndex: 2 }}
+                  <div key={item.id} className="watchlist-card-container">
+                    <div
+                      className="watchlist-card-wrapper"
+                      onClick={() => navigate(`/series/${item.id}`)}
                     >
-                      ✕
-                    </button>
-                    <div style={{ padding: '10px' }}>
-                      <h4 style={{ margin: '0 0 5px 0', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name || 'Untitled'}</h4>
-                      <span style={{ fontSize: '12px', color: '#f59e0b' }}>⭐ {item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}</span>
+                      <div style={{ position: 'relative' }}>
+                        <img
+                          src={item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/150'}
+                          alt={item.name || 'Series'}
+                          style={{ width: '100%', height: '260px', objectFit: 'cover', display: 'block' }}
+                        />
+                        <button
+                          onClick={(e) => removeSeries(e, item.id)}
+                          title="Remove"
+                          style={{
+                            position: 'absolute',
+                            top: '8px',
+                            right: '8px',
+                            background: 'rgba(0,0,0,0.7)',
+                            border: 'none',
+                            color: '#ff4d4d',
+                            borderRadius: '50%',
+                            width: '26px',
+                            height: '26px',
+                            cursor: 'pointer',
+                            fontWeight: 'bold',
+                            zIndex: 2,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div style={{ padding: '10px 12px 6px' }}>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '13px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {item.name || 'Untitled'}
+                        </h4>
+                      </div>
+
+                      {/* Expandable Hover Details */}
+                      <div className="watchlist-hover-details">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#aaa', marginBottom: '10px' }}>
+                          <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>
+                            ⭐ {item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}
+                          </span>
+                          <span>{item.first_air_date ? item.first_air_date.substring(0, 4) : 'N/A'}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/series/${item.id}`);
+                            }}
+                            style={{
+                              flex: 1,
+                              padding: '6px 0',
+                              background: '#fff',
+                              color: '#000',
+                              border: 'none',
+                              borderRadius: '4px',
+                              fontWeight: 'bold',
+                              fontSize: '11px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ▶ Watch
+                          </button>
+                          <button
+                            onClick={(e) => removeSeries(e, item.id)}
+                            style={{
+                              padding: '6px 10px',
+                              background: 'rgba(239, 68, 68, 0.2)',
+                              color: '#ef4444',
+                              border: '1px solid rgba(239, 68, 68, 0.4)',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                              fontSize: '11px',
+                            }}
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
                 ))

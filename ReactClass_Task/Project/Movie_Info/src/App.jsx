@@ -1,12 +1,11 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 
-// Toast Notification Import (Must import ToastContainer)
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// Components & Pages Import (Exact folder name match garnuhos)
 import Navbar from './Components/Navbar';
+import LandingPage from './Pages/LandingPage';
 import Home from './Pages/Home';
 import MovieDetails from './Pages/MovieDetails';
 import WatchListPage from './Pages/WatchListPage';
@@ -19,6 +18,11 @@ import MusicPage from './Pages/MusicPage';
 import Footer from './Components/Footer'; 
 
 export default function App() {
+  const location = useLocation();
+
+  // Hide site Navbar and Footer ONLY on initial Landing Page screen ("/")
+  const isLandingPage = location.pathname === '/';
+
   return (
     <div style={{ 
       display: 'flex', 
@@ -28,13 +32,18 @@ export default function App() {
       fontFamily: 'sans-serif', 
       color: '#fff' 
     }}>
-      {/* Top Navbar */}
-      <Navbar />
+      {/* Navbar shows on /home, /movies, /series, /watchlist, etc. */}
+      {!isLandingPage && <Navbar />}
 
-      {/* Main Content Area: flex: 1 le Footer lai sadhai bottom ma rakhtarachha */}
       <main style={{ flex: 1 }}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          {/* 1. Initial screen when app opens */}
+          <Route path="/" element={<LandingPage />} />
+
+          {/* 2. Main Dashboard showing your untouched Home component */}
+          <Route path="/home" element={<Home />} />
+
+          {/* Additional Routes */}
           <Route path="/movies" element={<MoviesPage />} />
           <Route path="/series" element={<SeriesPage />} />
           <Route path="/series/:id" element={<SeriesDetail />} />
@@ -46,15 +55,9 @@ export default function App() {
         </Routes>
       </main>
 
-      {/* Toast Notification */}
-      <ToastContainer 
-        position="bottom-right" 
-        autoClose={3000} 
-        theme="dark" 
-      />
+      <ToastContainer position="bottom-right" autoClose={3000} theme="dark" />
 
-      {/* Bottom Footer */}
-      <Footer />
+      {!isLandingPage && <Footer />}
     </div>
   );
 }

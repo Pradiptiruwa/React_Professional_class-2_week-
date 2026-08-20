@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify'; // Toast Notifications Import
+import { toast } from 'react-toastify';
 
 export default function MoviesPage() {
   const navigate = useNavigate();
 
-  // Main Category State: 'bollywood' | 'hollywood' | 'south'
   const [mainCategory, setMainCategory] = useState('bollywood');
-  
-  // Sub Category for South Indian Movies: 'all' | 'te' (Telugu) | 'ta' (Tamil)
   const [southLanguage, setSouthLanguage] = useState('all');
-
   const [movies, setMovies] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [favorites, setFavorites] = useState([]);
@@ -18,13 +14,11 @@ export default function MoviesPage() {
 
   const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
-  // 1. Load Saved Watchlist
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem('favorite_movies') || '[]');
     setFavorites(saved);
   }, []);
 
-  // 2. Fetch Movies based on Category & Filters
   useEffect(() => {
     const fetchMovies = async () => {
       setLoading(true);
@@ -32,15 +26,9 @@ export default function MoviesPage() {
       let page2Url = '';
 
       if (searchTerm.trim() !== '') {
-        // Search Filter
-        page1Url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(
-          searchTerm
-        )}&page=1`;
-        page2Url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(
-          searchTerm
-        )}&page=2`;
+        page1Url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(searchTerm)}&page=1`;
+        page2Url = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(searchTerm)}&page=2`;
       } else {
-        // Categorywise Filter
         if (mainCategory === 'bollywood') {
           page1Url = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_original_language=hi&sort_by=popularity.desc&page=1`;
           page2Url = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_original_language=hi&sort_by=popularity.desc&page=2`;
@@ -65,9 +53,7 @@ export default function MoviesPage() {
         const [res1, res2] = await Promise.all([fetch(page1Url), fetch(page2Url)]);
         const data1 = await res1.json();
         const data2 = await res2.json();
-
-        const combined = [...(data1.results || []), ...(data2.results || [])];
-        setMovies(combined);
+        setMovies([...(data1.results || []), ...(data2.results || [])]);
       } catch (err) {
         console.error('Fetch error:', err);
       } finally {
@@ -79,23 +65,19 @@ export default function MoviesPage() {
     return () => clearTimeout(timer);
   }, [mainCategory, southLanguage, searchTerm, API_KEY]);
 
-  // 3. Direct Route Navigation
   const handleCardClick = (movieId) => {
     navigate(`/movie/${movieId}`);
   };
 
-  // 4. Watchlist Toggle Function WITH English Toast Notifications
   const toggleFavorite = (e, movie) => {
     e.stopPropagation();
     const isFav = favorites.includes(movie.id);
 
     let updated = [];
     if (isFav) {
-      // Remove from Watchlist
       updated = favorites.filter((id) => id !== movie.id);
       toast.info(`"${movie.title}" removed from Watchlist! 🗑️`);
     } else {
-      // Add to Watchlist
       updated = [...favorites, movie.id];
       toast.success(`"${movie.title}" added to Watchlist! ❤️`);
     }
@@ -114,11 +96,61 @@ export default function MoviesPage() {
         fontFamily: 'sans-serif',
       }}
     >
-      {/* Search Header */}
+      {/* Dynamic CSS styles for the Zee5 Scale & Pop Animation */}
+      <style>{`
+        /* Card Container Frame */
+        .movie-card-container {
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Scale & Lift Effect */
+        .movie-card-wrapper {
+          position: relative;
+          border-radius: 12px;
+          overflow: hidden;
+          background: #16161e;
+          border: 1px solid #22222e;
+          cursor: pointer;
+          transform-origin: center center;
+          transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+                      box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Scale Card on Hover */
+        .movie-card-container:hover .movie-card-wrapper {
+          transform: scale(1.18);
+          z-index: 100;
+          box-shadow: 0 16px 32px rgba(0, 0, 0, 0.85);
+          border-color: #3b3b52;
+        }
+
+        .movie-card-container:hover {
+          z-index: 100;
+        }
+
+        /* Bottom Detail Bar Reveal */
+        .movie-hover-details {
+          max-height: 0;
+          opacity: 0;
+          overflow: hidden;
+          background: #181824;
+          transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+          padding: 0 12px;
+        }
+
+        .movie-card-container:hover .movie-hover-details {
+          max-height: 120px;
+          opacity: 1;
+          padding: 10px 12px 14px 12px;
+        }
+      `}</style>
+
+      {/* Header */}
       <div
         style={{
           display: 'flex',
-          justify: 'space-between',
+          justifyContent: 'space-between',
           alignItems: 'center',
           marginBottom: '25px',
           flexWrap: 'wrap',
@@ -127,7 +159,6 @@ export default function MoviesPage() {
       >
         <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800' }}>🎬 Explore Movies</h1>
 
-        {/* Live Search Input */}
         <input
           type="text"
           placeholder="🔍 Search movies..."
@@ -149,10 +180,7 @@ export default function MoviesPage() {
       {/* Main Category Tabs */}
       <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
         <button
-          onClick={() => {
-            setMainCategory('bollywood');
-            setSearchTerm('');
-          }}
+          onClick={() => { setMainCategory('bollywood'); setSearchTerm(''); }}
           style={{
             padding: '10px 22px',
             borderRadius: '20px',
@@ -168,10 +196,7 @@ export default function MoviesPage() {
         </button>
 
         <button
-          onClick={() => {
-            setMainCategory('hollywood');
-            setSearchTerm('');
-          }}
+          onClick={() => { setMainCategory('hollywood'); setSearchTerm(''); }}
           style={{
             padding: '10px 22px',
             borderRadius: '20px',
@@ -187,10 +212,7 @@ export default function MoviesPage() {
         </button>
 
         <button
-          onClick={() => {
-            setMainCategory('south');
-            setSearchTerm('');
-          }}
+          onClick={() => { setMainCategory('south'); setSearchTerm(''); }}
           style={{
             padding: '10px 22px',
             borderRadius: '20px',
@@ -268,7 +290,7 @@ export default function MoviesPage() {
         </div>
       )}
 
-      {/* Movie Cards Grid */}
+      {/* Movie Grid */}
       {loading ? (
         <p style={{ color: '#aaa' }}>Fetching movies...</p>
       ) : (
@@ -276,94 +298,128 @@ export default function MoviesPage() {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-            gap: '20px',
+            gap: '24px',
           }}
         >
           {movies.map((movie) => {
             const isFav = favorites.includes(movie.id);
             return (
-              <div
-                key={movie.id}
-                onClick={() => handleCardClick(movie.id)}
-                style={{
-                  background: '#16161e',
-                  borderRadius: '12px',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  border: '1px solid #22222e',
-                  transition: 'transform 0.2s ease',
-                  position: 'relative',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-5px)')}
-                onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
-              >
-                {/* Poster Image */}
-                <img
-                  src={
-                    movie.poster_path
-                      ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-                      : 'https://via.placeholder.com/200x300?text=No+Poster'
-                  }
-                  alt={movie.title}
-                  style={{
-                    width: '100%',
-                    height: '260px',
-                    objectFit: 'cover',
-                    display: 'block',
-                  }}
-                />
+              <div key={movie.id} className="movie-card-container">
+                <div className="movie-card-wrapper" onClick={() => handleCardClick(movie.id)}>
+                  
+                  {/* Poster Container */}
+                  <div style={{ position: 'relative' }}>
+                    <img
+                      src={
+                        movie.poster_path
+                          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+                          : 'https://via.placeholder.com/200x300?text=No+Poster'
+                      }
+                      alt={movie.title}
+                      style={{
+                        width: '100%',
+                        height: '260px',
+                        objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
 
-                {/* Watchlist Heart Button */}
-                <button
-                  onClick={(e) => toggleFavorite(e, movie)}
-                  title={isFav ? 'Remove from Watchlist' : 'Add to Watchlist'}
-                  style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    background: 'rgba(0,0,0,0.6)',
-                    border: 'none',
-                    borderRadius: '50%',
-                    width: '32px',
-                    height: '32px',
-                    cursor: 'pointer',
-                    fontSize: '15px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backdropFilter: 'blur(4px)',
-                  }}
-                >
-                  {isFav ? '❤️' : '🤍'}
-                </button>
-
-                {/* Card Information */}
-                <div style={{ padding: '12px' }}>
-                  <h4
-                    style={{
-                      margin: '0 0 6px',
-                      fontSize: '14px',
-                      fontWeight: '600',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {movie.title}
-                  </h4>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justify: 'space-between',
-                      fontSize: '12px',
-                      color: '#aaa',
-                    }}
-                  >
-                    <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>
-                      ⭐ {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}
-                    </span>
-                    <span>{movie.release_date?.substring(0, 4) || 'N/A'}</span>
+                    {/* Heart Button */}
+                    <button
+                      onClick={(e) => toggleFavorite(e, movie)}
+                      title={isFav ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                      style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        background: 'rgba(0,0,0,0.6)',
+                        border: 'none',
+                        borderRadius: '50%',
+                        width: '32px',
+                        height: '32px',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backdropFilter: 'blur(4px)',
+                        zIndex: 2,
+                      }}
+                    >
+                      {isFav ? '❤️' : '🤍'}
+                    </button>
                   </div>
+
+                  {/* Standard Base Info */}
+                  <div style={{ padding: '10px 12px 6px' }}>
+                    <h4
+                      style={{
+                        margin: '0 0 4px',
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {movie.title}
+                    </h4>
+                  </div>
+
+                  {/* Expandable Hover Details (Zee5 Style) */}
+                  <div className="movie-hover-details">
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '11px',
+                        color: '#aaa',
+                        marginBottom: '10px',
+                      }}
+                    >
+                      <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>
+                        ⭐ {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}
+                      </span>
+                      <span>{movie.release_date?.substring(0, 4) || 'N/A'}</span>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCardClick(movie.id);
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '6px 0',
+                          background: '#fff',
+                          color: '#000',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontWeight: 'bold',
+                          fontSize: '11px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ▶ Watch
+                      </button>
+                      <button
+                        onClick={(e) => toggleFavorite(e, movie)}
+                        style={{
+                          padding: '6px 10px',
+                          background: 'rgba(255,255,255,0.1)',
+                          color: '#fff',
+                          border: '1px solid rgba(255,255,255,0.2)',
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                          fontSize: '11px',
+                        }}
+                      >
+                        {isFav ? '✓' : '+'}
+                      </button>
+                    </div>
+                  </div>
+
                 </div>
               </div>
             );
